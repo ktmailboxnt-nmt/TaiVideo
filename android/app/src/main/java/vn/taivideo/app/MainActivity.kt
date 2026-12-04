@@ -4,7 +4,11 @@ import android.app.Application
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
+import androidx.core.content.IntentCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -85,6 +89,45 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         error = null
     }
 
+    /** Mở màn Cắt với 1 file chọn từ máy (hoặc được chia sẻ từ app khác). */
+    fun openTrimFromUri(uri: Uri): Boolean {
+        val resolver = ctx.contentResolver
+        var name: String? = null
+        var size = 0L
+        try {
+            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    name = c.getString(0)
+                    if (!c.isNull(1)) size = c.getLong(1)
+                }
+            }
+        } catch (e: Exception) {
+            // bỏ qua, dùng tên mặc định
+        }
+        var mime = resolver.getType(uri)
+        if (mime == null || !(mime.startsWith("video/") || mime.startsWith("audio/"))) {
+            val ext = name?.substringAfterLast('.', "")?.lowercase()
+            mime = ext?.let { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
+        }
+        if (mime == null || !(mime.startsWith("video/") || mime.startsWith("audio/"))) {
+            error = "File này không phải video hoặc nhạc"
+            tab = 0
+            return false
+        }
+        val title = name?.substringBeforeLast('.')?.takeIf { it.isNotBlank() } ?: "File trong máy"
+        trimItem = SavedItem(
+            id = "file-" + System.currentTimeMillis(),
+            title = title,
+            source = "Từ máy",
+            uri = uri.toString(),
+            mime = mime,
+            size = size,
+            date = System.currentTimeMillis(),
+            thumbnail = null,
+        )
+        return true
+    }
+
     fun receiveShared(text: String?) {
         val link = Links.extract(text) ?: return
         tab = 0
@@ -126,7 +169,14 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         intent ?: return
         if (intent.action == Intent.ACTION_SEND) {
-            vm.receiveShared(intent.getStringExtra(Intent.EXTRA_TEXT))
+            val type = intent.type ?: ""
+            val stream = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            if (stream != null && (type.startsWith("video/") || type.startsWith("audio/"))) {
+                // Chia sẻ 1 video / bài nhạc sang → mở màn Cắt
+                vm.openTrimFromUri(stream)
+            } else {
+                vm.receiveShared(intent.getStringExtra(Intent.EXTRA_TEXT))
+            }
         } else if (intent.hasExtra(EXTRA_TAB)) {
             vm.tab = intent.getIntExtra(EXTRA_TAB, 0)
         }

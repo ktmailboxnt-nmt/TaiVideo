@@ -520,12 +520,24 @@ private fun LibraryScreen(vm: MainViewModel) {
         )
     }
 
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.openTrimFromUri(uri)
+    }
+
     val filtered = remember(items, query) {
         val q = query.trim().lowercase()
         if (q.isEmpty()) items else items.filter { it.title.lowercase().contains(q) }
     }
 
     Column(Modifier.fillMaxSize()) {
+        Button(
+            onClick = { pickFile.launch(arrayOf("video/*", "audio/*")) },
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).height(56.dp),
+        ) {
+            Icon(Icons.Filled.ContentCut, null)
+            Spacer(Modifier.width(8.dp))
+            Text("Cắt video / nhạc có sẵn trong máy")
+        }
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
