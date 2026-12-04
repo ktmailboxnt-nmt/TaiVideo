@@ -1,5 +1,7 @@
 name: Dựng APK
 
+# Chỉ chạy khi chủ dự án đẩy mã lên (không chạy cho pull request từ người lạ,
+# nên mật khẩu khoá ký không bao giờ lộ ra cho mã của người khác).
 on:
   push:
     paths:
@@ -8,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -17,8 +19,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # để đăng bản phát hành
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
@@ -29,40 +35,67 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
+      - name: Giải mã khoá ký app
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning title=Chưa có mật khẩu khoá ký::Chưa thêm secret KEYSTORE_PASSWORD (xem BAO_MAT.md, bước 1). Chỉ dựng thử, không đăng bản phát hành."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_PASSWORD" > "$RUNNER_TEMP/pw"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -in android/app/taivideo.jks.enc -out "$RUNNER_TEMP/taivideo.jks" -pass "file:$RUNNER_TEMP/pw" \
+            || { echo "::error title=Sai mật khẩu khoá ký::Secret KEYSTORE_PASSWORD không đúng."; exit 1; }
+          rm -f "$RUNNER_TEMP/pw"
+          echo "SIGNED=1" >> "$GITHUB_ENV"
+
       - name: Dựng APK
         working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           set -o pipefail
+          if [ "$SIGNED" = "1" ]; then export KEYSTORE_FILE="$RUNNER_TEMP/taivideo.jks"; else unset KEYSTORE_PASSWORD; fi
           gradle assembleRelease --no-daemon --console=plain 2>&1 | tee build.log
 
       - name: Báo lỗi dựng (nếu có)
         if: failure()
         run: |
+          [ -f android/build.log ] || exit 0
           msg=$(grep -E "^e: |error:|What went wrong|^> |Could not|Unresolved|FAILURE" android/build.log | head -80 \
                 | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
           echo "::error title=Lỗi dựng APK::${msg:-không rõ, xem log}"
 
+      - name: Xoá khoá ký khỏi máy dựng
+        if: always()
+        run: rm -f "$RUNNER_TEMP/taivideo.jks"
+
       - name: Đặt tên file APK
+        if: env.SIGNED == '1'
         run: |
           V="1.0.${{ github.run_number }}"
           echo "VERSION=$V" >> "$GITHUB_ENV"
           mkdir out
-          cp android/app/build/outputs/apk/release/app-arm64-v8a-release.apk   "out/TaiVideo-$V.apk"
-          cp android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk "out/TaiVideo-$V-may-cu-32bit.apk"
+          A=android/app/build/outputs/apk/release
+          # Tên cố định: link .../releases/latest/download/TaiVideo.apk luôn là bản mới nhất.
+          cp $A/app-arm64-v8a-release.apk   out/TaiVideo.apk
+          cp $A/app-armeabi-v7a-release.apk out/TaiVideo-may-cu-32bit.apk
           ls -la out
 
       - name: Đăng bản phát hành
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ env.VERSION }}
-          name: Tải Video ${{ env.VERSION }}
-          target_commitish: ${{ github.sha }}
-          make_latest: true
-          files: out/*.apk
-          body: |
-            **Cách cài:** trên điện thoại, bấm vào file **TaiVideo-${{ env.VERSION }}.apk** bên dưới để tải về, rồi mở file đó để cài.
+        if: env.SIGNED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<NOTES
+          **Cách cài:** trên điện thoại, bấm file **TaiVideo.apk** bên dưới để tải về, rồi mở file đó để cài.
 
-            - Điện thoại thông thường: dùng file `TaiVideo-${{ env.VERSION }}.apk`.
-            - Chỉ khi file trên báo "không tương thích" (máy rất cũ): dùng file `...-may-cu-32bit.apk`.
+          - Điện thoại thông thường: \`TaiVideo.apk\`.
+          - Chỉ khi file trên báo "không tương thích" (máy rất cũ): \`TaiVideo-may-cu-32bit.apk\`.
 
-            Đã cài bản cũ thì cứ cài đè, không mất video đã tải.
+          Đã cài bản cũ thì cứ cài đè, không mất video đã tải.
+          NOTES
+          gh release create "v$VERSION" out/*.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Tải Video $VERSION" --notes-file notes.md --latest

@@ -22,3 +22,9 @@ Lưu video **YouTube, TikTok, Facebook** về điện thoại để **gửi qua 
 ## Giới hạn
 - Không tải được video riêng tư / cần đăng nhập / livestream đang phát; video dài tối đa 3 giờ.
 - Lưu ý bản quyền hiện 1 lần khi mở app lần đầu.
+
+## Phát hành và chia sẻ
+- Trang giới thiệu `ktmailboxnt-nmt.github.io/TaiVideo` (nút tải, hướng dẫn cài, mã QR).
+- Link tải cố định: `.../releases/latest/download/TaiVideo.apk` (luôn là bản mới nhất).
+- App tự kiểm tra bản mới trên GitHub và hiện thông báo "Có bản app mới".
+- Khoá ký app được mã hoá; chỉ GitHub (có mật khẩu bí mật) ký được bản phát hành.

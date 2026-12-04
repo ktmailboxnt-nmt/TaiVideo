@@ -203,6 +203,7 @@ private fun DownloadScreen(vm: MainViewModel) {
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val tasks by Downloads.tasks.collectAsState()
+    val newVersion by Updater.newVersion.collectAsState()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -217,6 +218,24 @@ private fun DownloadScreen(vm: MainViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
+        newVersion?.let { v ->
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Có bản app mới: $v", fontWeight = FontWeight.Bold)
+                        Text("Tải về rồi mở file để cài đè. Video đã tải không bị mất.")
+                        Button(onClick = { Share.openUrl(ctx, Updater.downloadUrl) }) {
+                            Icon(Icons.Filled.Download, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Tải bản mới")
+                        }
+                    }
+                }
+            }
+        }
         item {
             OutlinedTextField(
                 value = vm.url,
@@ -621,8 +640,37 @@ private fun SettingsScreen() {
 
         Text("Ứng dụng", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text("Tải Video – phiên bản ${BuildConfig.VERSION_NAME}")
-        OutlinedButton(onClick = { Share.openUrl(ctx, "https://github.com/ktmailboxnt-nmt/TaiVideo/releases/latest") }) {
-            Text("Tải bản app mới nhất")
+        var checkingApp by remember { mutableStateOf(false) }
+        var appMsg by remember { mutableStateOf<String?>(null) }
+        val newVersion by Updater.newVersion.collectAsState()
+        if (newVersion != null) {
+            Button(onClick = { Share.openUrl(ctx, Updater.downloadUrl) }) {
+                Icon(Icons.Filled.Download, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Tải bản mới $newVersion")
+            }
+        } else {
+            OutlinedButton(
+                onClick = {
+                    checkingApp = true
+                    appMsg = null
+                    scope.launch {
+                        appMsg = when (Updater.check()) {
+                            true -> null
+                            false -> "Bạn đang dùng bản mới nhất."
+                            null -> "Không kiểm tra được, kiểm tra mạng rồi thử lại."
+                        }
+                        checkingApp = false
+                    }
+                },
+                enabled = !checkingApp,
+            ) { Text(if (checkingApp) "Đang kiểm tra…" else "Kiểm tra bản app mới") }
+        }
+        appMsg?.let { Text(it) }
+        OutlinedButton(onClick = { Share.openUrl(ctx, Updater.PAGE_URL) }) {
+            Icon(Icons.Filled.Share, null)
+            Spacer(Modifier.width(8.dp))
+            Text("Trang giới thiệu app (để chia sẻ)")
         }
         Text(
             "Lưu ý: chỉ tải video của bạn hoặc video được phép sử dụng; ghi nguồn khi dùng lại. " +

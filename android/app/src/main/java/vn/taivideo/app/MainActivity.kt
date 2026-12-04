@@ -22,6 +22,7 @@ class App : Application() {
         Notifications.createChannels(this)
         History.load(this)
         Engine.warmUp(this)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { Updater.check() }
     }
 }
 

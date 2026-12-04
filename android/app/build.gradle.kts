@@ -19,23 +19,27 @@ android {
         versionName = "1.0.$buildNumber"
     }
 
+    // Khoá ký app được mã hoá (taivideo.jks.enc). GitHub giải mã bằng mật khẩu bí mật
+    // KEYSTORE_PASSWORD, nên chỉ chủ dự án mới ký được bản cập nhật.
+    val keystorePath = System.getenv("KEYSTORE_FILE")
+    val keystorePassword = System.getenv("KEYSTORE_PASSWORD")
+    val canSign = !keystorePath.isNullOrBlank() && !keystorePassword.isNullOrBlank()
+
     signingConfigs {
-        // Khoá ký cố định để bản mới cài đè lên bản cũ được.
-        create("release") {
-            storeFile = file("taivideo.jks")
-            storePassword = "taivideo"
-            keyAlias = "taivideo"
-            keyPassword = "taivideo"
+        if (canSign) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = "taivideo"
+                keyPassword = keystorePassword
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
-        }
-        debug {
-            signingConfig = signingConfigs.getByName("release")
+            if (canSign) signingConfig = signingConfigs.getByName("release")
         }
     }
 
