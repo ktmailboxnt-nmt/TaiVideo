@@ -17,15 +17,28 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-/** Lưu file vào thư viện: video → Movies/TaiVideo, MP3 → Music/TaiVideo. */
+/** Loại file lưu và thư mục tương ứng (trong thư mục đó, file nằm ở TaiVideo/). */
+enum class SaveKind(val dir: String, val isAudio: Boolean, val flag: String?) {
+    VIDEO(Environment.DIRECTORY_MOVIES, false, null),
+    MUSIC(Environment.DIRECTORY_MUSIC, true, MediaStore.Audio.AudioColumns.IS_MUSIC),
+    RINGTONE(Environment.DIRECTORY_RINGTONES, true, MediaStore.Audio.AudioColumns.IS_RINGTONE),
+    NOTIFICATION(Environment.DIRECTORY_NOTIFICATIONS, true, MediaStore.Audio.AudioColumns.IS_NOTIFICATION),
+    ALARM(Environment.DIRECTORY_ALARMS, true, MediaStore.Audio.AudioColumns.IS_ALARM),
+}
+
+/** Lưu file vào thư viện: video → Movies/TaiVideo, MP3 → Music/TaiVideo, nhạc chuông → Ringtones/TaiVideo… */
 object MediaSaver {
     data class Saved(val uri: Uri, val mime: String, val size: Long)
 
-    fun save(ctx: Context, file: File, displayName: String, isAudio: Boolean): Saved {
+    fun save(ctx: Context, file: File, displayName: String, isAudio: Boolean): Saved =
+        save(ctx, file, displayName, if (isAudio) SaveKind.MUSIC else SaveKind.VIDEO)
+
+    fun save(ctx: Context, file: File, displayName: String, kind: SaveKind): Saved {
+        val isAudio = kind.isAudio
         val mime = if (isAudio) "audio/mpeg" else "video/mp4"
         val size = file.length()
         val resolver = ctx.contentResolver
-        val baseDir = if (isAudio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES
+        val baseDir = kind.dir
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val collection = if (isAudio) {
@@ -38,6 +51,7 @@ object MediaSaver {
                 put(MediaStore.MediaColumns.MIME_TYPE, mime)
                 put(MediaStore.MediaColumns.RELATIVE_PATH, "$baseDir/TaiVideo")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
+                kind.flag?.let { put(it, 1) }
             }
             val uri = resolver.insert(collection, values)
                 ?: throw IllegalStateException("Không tạo được file trong thư viện")
@@ -65,6 +79,7 @@ object MediaSaver {
             put(MediaStore.MediaColumns.DISPLAY_NAME, target.name)
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
             put(MediaStore.MediaColumns.SIZE, size)
+            kind.flag?.let { put(it, 1) }
         }
         val collection = if (isAudio) MediaStore.Audio.Media.EXTERNAL_CONTENT_URI else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
         val uri = resolver.insert(collection, values)

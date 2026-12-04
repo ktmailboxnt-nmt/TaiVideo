@@ -38,6 +38,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -147,6 +148,12 @@ fun AppUi(vm: MainViewModel) {
             )
         }
 
+        val trimItem = vm.trimItem
+        if (trimItem != null) {
+            TrimScreen(trimItem, onClose = { vm.trimItem = null })
+            return@TaiVideoTheme
+        }
+
         val titles = listOf("Tải video", "Đã tải", "Cài đặt")
         Scaffold(
             topBar = { TopAppBar(title = { Text(titles[vm.tab], fontWeight = FontWeight.Bold) }) },
@@ -170,7 +177,7 @@ fun AppUi(vm: MainViewModel) {
             Box(Modifier.padding(padding).fillMaxSize()) {
                 when (vm.tab) {
                     0 -> DownloadScreen(vm)
-                    1 -> LibraryScreen()
+                    1 -> LibraryScreen(vm)
                     else -> SettingsScreen()
                 }
             }
@@ -366,7 +373,7 @@ private fun DownloadScreen(vm: MainViewModel) {
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            items(tasks.reversed(), key = { it.id }) { task -> TaskCard(task) }
+            items(tasks.reversed(), key = { it.id }) { task -> TaskCard(task, vm) }
         } else if (vm.meta == null && !vm.checking && vm.error == null) {
             item { HowToCard() }
         }
@@ -387,7 +394,7 @@ private fun HowToCard() {
 }
 
 @Composable
-private fun TaskCard(task: Task) {
+private fun TaskCard(task: Task, vm: MainViewModel) {
     val ctx = LocalContext.current
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -427,7 +434,8 @@ private fun TaskCard(task: Task) {
                     )
                     val uri = task.savedUri?.let(Uri::parse)
                     val mime = task.mime ?: "video/mp4"
-                    if (uri != null) ShareButtons(ctx, uri, mime)
+                    val saved = History.items.collectAsState().value.firstOrNull { it.id == task.id }
+                    if (uri != null) ShareButtons(ctx, uri, mime, onTrim = saved?.let { { vm.trimItem = it } })
                 }
                 Status.ERROR -> {
                     Text(task.error ?: ErrorKind.UNAVAILABLE.message, color = MaterialTheme.colorScheme.error)
@@ -445,7 +453,13 @@ private fun TaskCard(task: Task) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ShareButtons(ctx: Context, uri: Uri, mime: String, onDelete: (() -> Unit)? = null) {
+fun ShareButtons(
+    ctx: Context,
+    uri: Uri,
+    mime: String,
+    onDelete: (() -> Unit)? = null,
+    onTrim: (() -> Unit)? = null,
+) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Button(onClick = { Share.send(ctx, uri, mime, zalo = true) }) {
             Icon(Icons.AutoMirrored.Filled.Send, null)
@@ -462,6 +476,13 @@ private fun ShareButtons(ctx: Context, uri: Uri, mime: String, onDelete: (() -> 
             Spacer(Modifier.width(6.dp))
             Text("Khác")
         }
+        if (onTrim != null) {
+            OutlinedButton(onClick = onTrim) {
+                Icon(Icons.Filled.ContentCut, null)
+                Spacer(Modifier.width(6.dp))
+                Text("Cắt")
+            }
+        }
         if (onDelete != null) {
             OutlinedButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, null)
@@ -477,7 +498,7 @@ private fun ShareButtons(ctx: Context, uri: Uri, mime: String, onDelete: (() -> 
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun LibraryScreen() {
+private fun LibraryScreen(vm: MainViewModel) {
     val ctx = LocalContext.current
     val items by History.items.collectAsState()
     var query by remember { mutableStateOf("") }
@@ -553,7 +574,11 @@ private fun LibraryScreen() {
                                 )
                             }
                         }
-                        ShareButtons(ctx, Uri.parse(item.uri), item.mime, onDelete = { toDelete = item })
+                        ShareButtons(
+                            ctx, Uri.parse(item.uri), item.mime,
+                            onDelete = { toDelete = item },
+                            onTrim = { vm.trimItem = item },
+                        )
                     }
                 }
             }

@@ -16,6 +16,9 @@ Lưu video **YouTube, TikTok, Facebook** về điện thoại để **gửi qua 
 - Lưu MP4 (ưu tiên H.264 + AAC) vào `Movies/TaiVideo`, MP3 vào `Music/TaiVideo` – hiện trong thư viện ảnh.
 - Tải xong: nút **Gửi Zalo**, Xem, Chia sẻ khác.
 - Màn **Đã tải**: danh sách, tìm theo tên, Gửi Zalo / Xem / Xoá.
+- **Cắt** (nút ✂️ ở mỗi video/MP3 đã tải): kéo chọn đoạn (mặc định 30 giây đầu), chỉnh ±1 giây, nghe thử.
+  - Video → lưu **đoạn video MP4**, hoặc **chỉ lấy nhạc MP3**.
+  - MP3 dùng làm: **nhạc chuông cuộc gọi / âm báo / chuông báo thức** (tự đặt mặc định, cần quyền "Sửa đổi cài đặt hệ thống" 1 lần) hoặc chỉ lưu MP3. Tuỳ chọn to dần đầu / nhỏ dần cuối.
 - Màn **Cài đặt**: chất lượng mặc định, cập nhật bộ tải, phiên bản app.
 - Bộ tải tự cập nhật mỗi ngày; giao diện tiếng Việt, chữ to, chế độ tối; lỗi báo dễ hiểu.
 

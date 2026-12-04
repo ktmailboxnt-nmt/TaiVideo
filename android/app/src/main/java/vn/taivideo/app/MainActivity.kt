@@ -30,6 +30,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val ctx: Context get() = getApplication()
 
     var tab by mutableStateOf(0)
+    var trimItem by mutableStateOf<SavedItem?>(null)
     var url by mutableStateOf("")
     var checking by mutableStateOf(false)
     var meta by mutableStateOf<VideoMeta?>(null)
