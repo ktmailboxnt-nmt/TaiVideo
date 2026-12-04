@@ -1,0 +1,68 @@
+name: Dựng APK
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Dựng APK
+        working-directory: android
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --console=plain 2>&1 | tee build.log
+
+      - name: Báo lỗi dựng (nếu có)
+        if: failure()
+        run: |
+          msg=$(grep -E "^e: |error:|What went wrong|^> |Could not|Unresolved|FAILURE" android/build.log | head -80 \
+                | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=Lỗi dựng APK::${msg:-không rõ, xem log}"
+
+      - name: Đặt tên file APK
+        run: |
+          V="1.0.${{ github.run_number }}"
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          mkdir out
+          cp android/app/build/outputs/apk/release/app-arm64-v8a-release.apk   "out/TaiVideo-$V.apk"
+          cp android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk "out/TaiVideo-$V-may-cu-32bit.apk"
+          ls -la out
+
+      - name: Đăng bản phát hành
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: Tải Video ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: out/*.apk
+          body: |
+            **Cách cài:** trên điện thoại, bấm vào file **TaiVideo-${{ env.VERSION }}.apk** bên dưới để tải về, rồi mở file đó để cài.
+
+            - Điện thoại thông thường: dùng file `TaiVideo-${{ env.VERSION }}.apk`.
+            - Chỉ khi file trên báo "không tương thích" (máy rất cũ): dùng file `...-may-cu-32bit.apk`.
+
+            Đã cài bản cũ thì cứ cài đè, không mất video đã tải.

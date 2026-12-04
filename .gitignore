@@ -1,6 +1,5 @@
-__pycache__/
-*.pyc
-.pytest_cache/
-.venv/
-server/.env
-server/data/
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
