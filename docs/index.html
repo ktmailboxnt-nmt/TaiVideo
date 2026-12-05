@@ -3,133 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tải Video – lưu video YouTube, TikTok, Facebook về điện thoại</title>
-<meta name="description" content="App Android miễn phí: tải video YouTube, TikTok, Facebook về máy (MP4/MP3), lưu vào thư viện ảnh, gửi Zalo chỉ 1 chạm.">
-<meta property="og:title" content="Tải Video – app Android tải video YouTube, TikTok, Facebook">
-<meta property="og:description" content="Miễn phí, không quảng cáo. Tải về máy rồi gửi Zalo chỉ 1 chạm.">
-<meta name="theme-color" content="#d32f2f">
+<title>Tải Video – ứng dụng Android mã nguồn mở</title>
+<meta name="description" content="Ứng dụng Android mã nguồn mở để lưu video YouTube, TikTok, Facebook về máy (MP4/MP3), cắt nhạc chuông. Không quảng cáo, không cần tài khoản.">
+<meta property="og:title" content="Tải Video – ứng dụng Android mã nguồn mở">
+<meta property="og:description" content="Lưu video YouTube, TikTok, Facebook về máy, gửi Zalo, cắt nhạc chuông. Không quảng cáo, không cần tài khoản.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%23E53935'/%3E%3Cpath fill='%23fff' d='M48 30h12v24h10L54 70 38 54h10z'/%3E%3Cpath fill='%23fff' d='M34 74h40v6H34z'/%3E%3C/svg%3E">
 <style>
   :root {
-    --red: #d32f2f; --red-dark: #b71c1c; --ink: #1d1b1b; --muted: #5f5a59;
-    --bg: #fffaf9; --card: #ffffff; --line: #eee3e1;
+    --ink: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --bg: #ffffff;
+    --accent: #0969da; --accent-ink: #ffffff; --ok: #1a7f37; --no: #6e7781;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --ink: #f3eeed; --muted: #b9b1b0; --bg: #161313; --card: #211c1c; --line: #3a3232; --red: #ff6e66; --red-dark: #ff8a80; }
+    :root { --ink: #e6edf3; --muted: #9198a1; --line: #30363d; --soft: #151b23; --bg: #0d1117; --accent: #4493f8; --accent-ink: #0d1117; --ok: #3fb950; --no: #9198a1; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 18px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
-  main { max-width: 680px; margin: 0 auto; padding: 24px 18px 48px; }
-  header { text-align: center; padding: 16px 0 8px; }
-  .logo { width: 88px; height: 88px; border-radius: 22px; background: #E53935; display: inline-grid; place-items: center; box-shadow: 0 8px 24px rgba(211,47,47,.3); }
-  h1 { font-size: 34px; line-height: 1.2; margin: 18px 0 6px; }
-  .tag { color: var(--muted); margin: 0 0 22px; font-size: 19px; }
-  .btn { display: block; width: 100%; text-align: center; text-decoration: none; font-weight: 700; font-size: 22px;
-         padding: 18px 20px; border-radius: 16px; background: var(--red); color: #fff; }
-  .btn:active { background: var(--red-dark); }
-  .sub { text-align: center; color: var(--muted); font-size: 15px; margin: 10px 0 0; }
-  .sub a { color: inherit; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; margin-top: 18px; }
-  h2 { font-size: 22px; margin: 0 0 10px; }
-  ol, ul { padding-left: 22px; margin: 0; }
-  li { margin: 6px 0; }
-  .feat { list-style: none; padding: 0; }
-  .feat li { padding-left: 34px; position: relative; }
-  .feat li::before { content: "✓"; position: absolute; left: 4px; color: var(--red); font-weight: 800; }
-  .qr { display: flex; gap: 18px; align-items: center; }
-  .qr img { width: 140px; height: 140px; background: #fff; padding: 8px; border-radius: 12px; flex: none; }
-  .note { font-size: 15px; color: var(--muted); }
+  body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 20px 56px; }
+  a { color: var(--accent); }
+  .head { display: flex; gap: 16px; align-items: center; }
+  .icon { width: 64px; height: 64px; border-radius: 16px; background: #E53935; display: grid; place-items: center; flex: none; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0; }
+  .lead { margin: 2px 0 0; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 18px 0; color: var(--muted); font-size: 15px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn { display: inline-block; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 8px;
+         background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+  .btn2 { display: inline-block; text-decoration: none; font-weight: 600; padding: 12px 18px; border-radius: 8px;
+          color: var(--ink); border: 1px solid var(--line); background: var(--soft); }
+  .small { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  h2 { font-size: 20px; margin: 36px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+  td:first-child { width: 42%; font-weight: 600; }
+  .yes::before { content: "● "; color: var(--ok); }
+  .none { color: var(--no); }
+  .box { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .qr { display: flex; gap: 16px; align-items: center; }
+  .qr img { width: 120px; height: 120px; background: #fff; padding: 6px; border: 1px solid var(--line); border-radius: 8px; flex: none; }
   details { border-top: 1px solid var(--line); padding: 10px 0; }
-  details:first-of-type { border-top: 0; }
   summary { cursor: pointer; font-weight: 600; }
-  footer { text-align: center; font-size: 14px; color: var(--muted); margin-top: 28px; }
-  footer a { color: inherit; }
-  @media (max-width: 420px) { .qr { flex-direction: column; text-align: center; } }
+  details p { margin: 8px 0 0; }
+  footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  @media (max-width: 460px) { .qr { flex-direction: column; align-items: flex-start; } }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div class="logo" aria-hidden="true">
-      <svg width="64" height="64" viewBox="0 0 108 108"><path fill="#fff" d="M48 30h12v24h10L54 70 38 54h10z"/><path fill="#fff" d="M34 74h40v6H34z"/></svg>
+  <div class="head">
+    <div class="icon" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 108 108"><path fill="#fff" d="M48 30h12v24h10L54 70 38 54h10z"/><path fill="#fff" d="M34 74h40v6H34z"/></svg>
     </div>
-    <h1>Tải Video</h1>
-    <p class="tag">Lưu video <b>YouTube, TikTok, Facebook</b> về điện thoại,<br>gửi Zalo chỉ 1 chạm. Miễn phí, không quảng cáo.</p>
-  </header>
-
-  <a class="btn" id="dl" href="https://github.com/ktmailboxnt-nmt/TaiVideo/releases/latest/download/TaiVideo.apk">⬇ Tải app cho Android</a>
-  <p class="sub"><span id="ver">Bản mới nhất</span> · Android 8 trở lên · <span id="size">khoảng 65 MB</span><br>
-    Máy rất cũ báo "không tương thích"? <a href="https://github.com/ktmailboxnt-nmt/TaiVideo/releases/latest/download/TaiVideo-may-cu-32bit.apk">Tải bản cho máy 32-bit</a></p>
-
-  <section>
-    <h2>Cách cài (1 phút)</h2>
-    <ol>
-      <li>Bấm nút <b>Tải app</b> ở trên. Nếu trình duyệt hỏi, chọn <b>Vẫn tải xuống</b>.</li>
-      <li>Tải xong, bấm vào file <b>TaiVideo.apk</b> để mở.</li>
-      <li>Điện thoại hỏi <i>"Cho phép cài ứng dụng từ nguồn này?"</i> → bật <b>Cho phép</b> → quay lại bấm <b>Cài đặt</b>.</li>
-      <li>Nếu Google Play Protect cảnh báo, bấm <b>Chi tiết khác → Vẫn cài đặt</b>. (Do app không có trên CH Play.)</li>
-    </ol>
-  </section>
-
-  <section>
-    <h2>Cách dùng</h2>
-    <ol>
-      <li>Trong YouTube / TikTok / Facebook, bấm <b>Chia sẻ</b> → chọn <b>Tải Video</b>.<br>
-          <span class="note">Hoặc bấm "Sao chép liên kết", mở app Tải Video, bấm "Dán".</span></li>
-      <li>Chọn chất lượng (360p, 720p, 1080p hoặc chỉ lấy tiếng MP3) → <b>Tải về</b>.</li>
-      <li>Xong bấm <b>Gửi Zalo</b>. Video cũng nằm sẵn trong thư viện ảnh.</li>
-    </ol>
-  </section>
-
-  <section>
-    <h2>Có gì hay</h2>
-    <ul class="feat">
-      <li>File MP4 thật, xem và gửi được bằng mọi app</li>
-      <li>Tải cả khi tắt màn hình, có thông báo khi xong</li>
-      <li>Tách riêng tiếng thành MP3</li>
-      <li><b>Cắt nhạc làm nhạc chuông</b>, âm báo, chuông báo thức chỉ vài chạm</li>
-      <li>Cắt đoạn video ngắn để gửi Zalo cho nhẹ – cắt được cả video, bài nhạc có sẵn trong máy</li>
-      <li>Giao diện tiếng Việt, chữ to, dễ dùng</li>
-      <li>Tự cập nhật để luôn tải được, tự báo khi có bản app mới</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>Chia sẻ cho người khác</h2>
-    <div class="qr">
-      <img src="qr.svg" alt="Mã QR mở trang này">
-      <div>Đưa người khác quét mã này bằng camera điện thoại, hoặc gửi họ link:<br>
-        <b>ktmailboxnt-nmt.github.io/TaiVideo</b></div>
+    <div>
+      <h1>Tải Video</h1>
+      <p class="lead">Ứng dụng Android mã nguồn mở để lưu video YouTube, TikTok, Facebook về máy.</p>
     </div>
-  </section>
+  </div>
 
-  <section>
-    <h2>Câu hỏi thường gặp</h2>
-    <details><summary>Sao không có trên CH Play?</summary>
-      <p>CH Play không cho phép app tải video YouTube, nên app phát hành trực tiếp qua trang này. Mỗi bản đều được ký bằng cùng một khoá, cài đè bản mới lên bản cũ được.</p></details>
-    <details><summary>Có iPhone không?</summary>
-      <p>Hiện chỉ có cho Android.</p></details>
-    <details><summary>Sao có video không tải được?</summary>
-      <p>Không tải được video riêng tư, video trong nhóm kín, video cần đăng nhập và livestream đang phát. Nếu trang nào bỗng tải lỗi nhiều, vào Cài đặt trong app bấm "Cập nhật ngay".</p></details>
-    <details><summary>Cập nhật app thế nào?</summary>
-      <p>Khi có bản mới, app sẽ tự hiện thông báo. Bấm "Tải bản mới", mở file và cài đè. Video đã tải không bị mất.</p></details>
-  </section>
+  <div class="meta">
+    <span>Phiên bản <b id="ver">mới nhất</b></span>
+    <span>Cập nhật <b id="date">–</b></span>
+    <span>Dung lượng <b id="size">~66 MB</b></span>
+    <span>Android <b>8.0+</b></span>
+    <span><b>Không quảng cáo</b> · <b>Không cần tài khoản</b></span>
+  </div>
 
-  <p class="note" style="margin-top:22px">Lưu ý bản quyền: chỉ tải video của bạn hoặc video được phép sử dụng; ghi nguồn khi dùng lại video của người khác.</p>
+  <div class="actions">
+    <a class="btn" href="https://github.com/ktmailboxnt-nmt/TaiVideo/releases/latest/download/TaiVideo.apk">Tải file APK</a>
+    <a class="btn2" href="https://github.com/ktmailboxnt-nmt/TaiVideo">Xem mã nguồn</a>
+  </div>
+  <p class="small">File được tải trực tiếp từ GitHub (máy chủ của Microsoft). Máy rất cũ báo "không tương thích" thì dùng
+    <a href="https://github.com/ktmailboxnt-nmt/TaiVideo/releases/latest/download/TaiVideo-may-cu-32bit.apk">bản 32-bit</a>.</p>
 
-  <footer>Mã nguồn mở trên <a href="https://github.com/ktmailboxnt-nmt/TaiVideo">GitHub</a> · Chỉ tải app từ trang này để đảm bảo an toàn.</footer>
+  <h2>Ứng dụng làm gì</h2>
+  <ul>
+    <li>Lưu video từ YouTube, TikTok, Facebook về máy dưới dạng MP4 (360p, 720p, 1080p) hoặc chỉ lấy tiếng MP3.</li>
+    <li>Nhận link qua nút <i>Chia sẻ</i> của các ứng dụng đó, hoặc dán link.</li>
+    <li>Video lưu vào thư viện ảnh; có nút gửi nhanh qua Zalo.</li>
+    <li>Cắt đoạn video, cắt nhạc; đặt làm nhạc chuông, âm báo, chuông báo thức. Cắt được cả file có sẵn trong máy.</li>
+    <li>Giao diện tiếng Việt, hỗ trợ chế độ tối.</li>
+  </ul>
+  <p class="small">Không tải được video riêng tư, video cần đăng nhập, livestream đang phát.</p>
+
+  <h2>Quyền ứng dụng sử dụng</h2>
+  <table>
+    <tr><td class="yes">Internet</td><td>Để tải video và kiểm tra bản cập nhật.</td></tr>
+    <tr><td class="yes">Thông báo</td><td>Hiện tiến trình tải và báo khi tải xong.</td></tr>
+    <tr><td class="yes">Chạy nền, giữ máy không ngủ</td><td>Để tải tiếp khi tắt màn hình. Chỉ trong lúc đang tải.</td></tr>
+    <tr><td class="yes">Sửa đổi cài đặt hệ thống</td><td>Chỉ dùng khi bạn chọn đặt nhạc chuông. Bạn tự bật trong Cài đặt, ứng dụng không tự bật được.</td></tr>
+    <tr><td class="yes">Ghi bộ nhớ</td><td>Chỉ trên Android 8–9, để lưu video vào thư viện.</td></tr>
+    <tr><td class="none">Không dùng</td><td class="none">Danh bạ, tin nhắn, vị trí, camera, micro, đọc ảnh/video có sẵn, tài khoản.</td></tr>
+  </table>
+  <p class="small">Ứng dụng không có quảng cáo, không gắn công cụ theo dõi hay thống kê, không gửi dữ liệu của bạn đi đâu.
+    Bạn có thể tự kiểm tra trong <a href="https://github.com/ktmailboxnt-nmt/TaiVideo/tree/HEAD/android/app/src/main">mã nguồn</a>.</p>
+
+  <h2>Cài đặt</h2>
+  <ol>
+    <li>Bấm <b>Tải file APK</b> ở trên.</li>
+    <li>Mở file <code>TaiVideo.apk</code> vừa tải. Android sẽ hỏi có cho trình duyệt cài ứng dụng không → bật <b>Cho phép</b> → quay lại bấm <b>Cài đặt</b>.</li>
+    <li>Google Play Protect có thể hiện "Ứng dụng chưa được kiểm tra". Cảnh báo này hiện với mọi ứng dụng không cài từ CH Play;
+      nếu bạn đã kiểm tra nguồn tải là trang này, bấm <b>Chi tiết khác → Vẫn cài đặt</b>.</li>
+  </ol>
+  <p class="small">Khi có phiên bản mới, ứng dụng tự hiện thông báo; cài đè lên bản cũ, không mất video đã lưu.</p>
+
+  <h2>Kiểm tra file (cho người rành kỹ thuật)</h2>
+  <div class="box">
+    <div>SHA-256 của <code>TaiVideo.apk</code> bản mới nhất:</div>
+    <div class="mono" id="sha">đang lấy từ GitHub…</div>
+  </div>
+  <div class="box">
+    <div>Chứng chỉ ký ứng dụng (SHA-256) – mọi bản phát hành đều ký bằng chứng chỉ này:</div>
+    <div class="mono">D7:E0:2E:90:BB:2B:CF:FC:5F:25:7C:18:EF:7E:29:C6:C1:17:49:B3:00:AB:39:F3:44:87:A2:B6:5C:4F:37:3D</div>
+  </div>
+  <p class="small">File APK được GitHub Actions dựng tự động từ mã nguồn công khai, không ai dựng tay.
+    Xem <a href="https://github.com/ktmailboxnt-nmt/TaiVideo/blob/HEAD/.github/workflows/build-apk.yml">quy trình dựng</a>
+    và <a href="https://github.com/ktmailboxnt-nmt/TaiVideo/releases">các bản phát hành</a>.</p>
+
+  <h2>Lịch sử phiên bản</h2>
+  <ul id="history"><li>Đang tải…</li></ul>
+
+  <h2>Chia sẻ</h2>
+  <div class="qr">
+    <img src="qr.svg" alt="Mã QR dẫn tới trang này">
+    <div>Quét mã bằng camera để mở trang này, hoặc gửi link:<br><b>ktmailboxnt-nmt.github.io/TaiVideo</b><br>
+      <span class="small">Chỉ tải ứng dụng từ trang này hoặc trang GitHub của dự án. Bản ở nơi khác có thể đã bị sửa.</span></div>
+  </div>
+
+  <h2>Câu hỏi thường gặp</h2>
+  <details><summary>Vì sao không có trên CH Play?</summary>
+    <p>Chính sách của Google Play không cho phép ứng dụng tải video YouTube, nên ứng dụng phát hành trực tiếp qua GitHub, giống nhiều ứng dụng mã nguồn mở khác.</p></details>
+  <details><summary>Có mất phí không?</summary>
+    <p>Không. Không có quảng cáo, không có bản trả phí.</p></details>
+  <details><summary>Có bản iPhone không?</summary>
+    <p>Hiện chỉ có cho Android.</p></details>
+  <details><summary>Sao có video không tải được?</summary>
+    <p>Ứng dụng không tải được video riêng tư, video trong nhóm kín, video cần đăng nhập và livestream đang phát.
+      Nếu một trang bỗng lỗi nhiều, vào <i>Cài đặt</i> trong ứng dụng, bấm <i>Cập nhật ngay</i>.</p></details>
+  <details><summary>Góp ý, báo lỗi ở đâu?</summary>
+    <p>Tại mục <a href="https://github.com/ktmailboxnt-nmt/TaiVideo/issues">Issues</a> của dự án trên GitHub.</p></details>
+
+  <footer>
+    Chỉ tải video của bạn hoặc video được phép sử dụng, và ghi nguồn khi dùng lại.
+    Ứng dụng dùng <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> và <a href="https://ffmpeg.org">FFmpeg</a> (mã nguồn mở).
+    Không liên kết với YouTube, TikTok, Facebook hay Zalo.
+  </footer>
 </main>
 <script>
-  fetch("https://api.github.com/repos/ktmailboxnt-nmt/TaiVideo/releases/latest")
-    .then(r => r.ok ? r.json() : null)
-    .then(d => {
-      if (!d || !d.tag_name) return;
-      const date = new Date(d.published_at).toLocaleDateString("vi-VN");
-      document.getElementById("ver").textContent = "Phiên bản " + d.tag_name.replace(/^v/, "") + " (" + date + ")";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  fetch("https://api.github.com/repos/ktmailboxnt-nmt/TaiVideo/releases?per_page=6")
+    .then(r => r.ok ? r.json() : [])
+    .then(list => {
+      if (!list.length) return;
+      const d = list[0];
+      document.getElementById("ver").textContent = d.tag_name.replace(/^v/, "");
+      document.getElementById("date").textContent = new Date(d.published_at).toLocaleDateString("vi-VN");
       const apk = (d.assets || []).find(a => a.name === "TaiVideo.apk");
-      if (apk) document.getElementById("size").textContent = Math.round(apk.size / 1048576) + " MB";
+      if (apk) {
+        document.getElementById("size").textContent = Math.round(apk.size / 1048576) + " MB";
+        document.getElementById("sha").textContent = apk.digest ? apk.digest.replace(/^sha256:/, "") : "xem trên trang phát hành";
+      }
+      document.getElementById("history").innerHTML = list.map(r =>
+        `<li><a href="${esc(r.html_url)}">${esc(r.tag_name.replace(/^v/, ""))}</a> – ${new Date(r.published_at).toLocaleDateString("vi-VN")}</li>`
+      ).join("");
     })
-    .catch(() => {});
+    .catch(() => { document.getElementById("history").innerHTML = '<li><a href="https://github.com/ktmailboxnt-nmt/TaiVideo/releases">Xem trên GitHub</a></li>'; });
 </script>
 </body>
 </html>
